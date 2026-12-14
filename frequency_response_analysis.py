@@ -172,7 +172,8 @@ def data_plot(file_name, x, y, z):
 
     plt.show()
 
-if LOW_STATUS:
-    data_plot('data/low_pass_phase.csv', 0, 2, 3)
-else:
-    data_plot('data/high_pass_phase.csv', 0, 2, 3)
+if __name__ == '__main__':
+    if LOW_STATUS:
+        data_plot('data/low_pass_phase.csv', 0, 2, 3)
+    else:
+        data_plot('data/high_pass_phase.csv', 0, 2, 3)
