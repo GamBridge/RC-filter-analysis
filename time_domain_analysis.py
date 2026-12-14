@@ -1,6 +1,9 @@
 import matplotlib.pyplot as plt
 import numpy as np
 
+RESISTOR = 1000            # Ohms
+CAPACITOR = 2.2 * 10**(-9)  # Farad
+
 def return_lists(file_name, x, y, z):
     """
     Returns lists of the x-values, y-values, z_values and names of data
@@ -151,7 +154,5 @@ def data_plot(file_name, x, y, z, r, c):
 
     plt.show()
 
-resistor = 1000            # Ohms
-capacitor = 2.2 * 10**(-9)  # Farad
-
-data_plot('data/time_analysis_1000ohm_hz500.csv', 0, 1, 2, resistor, capacitor)
+if __name__ == '__main__':
+    data_plot('data/time_analysis_1000ohm_hz500.csv', 0, 1, 2, RESISTOR, CAPACITOR)
