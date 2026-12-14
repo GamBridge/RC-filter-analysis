@@ -1,39 +1,67 @@
 import matplotlib.pyplot as plt
 import numpy as np
 
+RESISTOR = 1000 # Ohm
+DEVIATION_RES = 0.01 #
+CAPACITANCE = 2.2 * 10**(-9)  # Farad
+DEVIATION_CAP = 0.05 #
+
+# True for lowpass - False for highpass
+LOW_STATUS = False
+
 def return_lists(file_name, x, y, z):
     """
     Returns lists of the x-values, y-values, z_values and names of data
     """
     # Opens the data file 
-    data_doc = open(file_name)
+    with open(file_name) as data_doc:
 
-    # value lists
-    x_values = list()
-    y_values = list()
-    z_values = list()
+        # value lists
+        x_values = list()
+        y_values = list()
+        z_values = list()
 
-    # go through the lines of data
-    for line in data_doc:
-        line_stripped = line.strip()
+        # go through the lines of data
+        for line in data_doc:
+            line_stripped = line.strip()
 
-        # If line is a comment or is blank - skip it
-        if line_stripped.startswith('#') or line_stripped == '':
-            continue
+            # If line is a comment or is blank - skip it
+            if line_stripped.startswith('#') or line_stripped == '':
+                continue
 
-        # If line starts with a letter - it must be the names 
-        if line_stripped[0].isalpha():
-            axis_names = line_stripped.split(',')
+            # If line starts with a letter - it must be the names 
+            if line_stripped[0].isalpha():
+                axis_names = line_stripped.split(',')
 
-        # if line starts with a number or '-' - add values to lists
-        elif line_stripped[0].isnumeric() or line_stripped[0] == '-':
-            values = line_stripped.split(',')
-            x_values.append(float(values[x]))
-            y_values.append(float(values[y]))
-            z_values.append(float(values[z]))
+            # if line starts with a number or '-' - add values to lists
+            elif line_stripped[0].isnumeric() or line_stripped[0] == '-':
+                values = line_stripped.split(',')
+                x_values.append(float(values[x]))
+                y_values.append(float(values[y]))
+                z_values.append(float(values[z]))
 
     return x_values, y_values, z_values, axis_names
 
+def theoretical_inteval(x_val_array, r, c, deviation_res, deviation_cap, low_status):
+    omega = 2 * np.pi * x_val_array
+    r_low = r * (1 - deviation_res)
+    r_high = r * (1 + deviation_res)
+    c_low = c * (1 - deviation_cap)
+    c_high = c * (1 + deviation_cap)
+
+
+    if low_status:
+        low_lin = 1 / np.sqrt(1 + (omega * r_low * c_low) **2 )
+        high_lin = 1 / np.sqrt(1 + (omega * r_high * c_high) **2 )
+
+    else:
+        low_lin = (omega * r_low * c_low) / np.sqrt(1 + (omega * r_low * c_low) **2 )
+        high_lin = (omega * r_high * c_high) / np.sqrt(1 + (omega * r_high * c_high) **2 )
+
+
+    low_theo_db = 20 * np.log10(low_lin)
+    high_theo_db = 20 * np.log10(high_lin)
+    return low_theo_db, high_theo_db
 
 def data_plot(file_name, x, y, z):
     """
@@ -48,7 +76,13 @@ def data_plot(file_name, x, y, z):
 
     # Begin 1. plot
     plt.subplot(2, 1, 1)
-    plt.plot(x_array, y_array)
+
+    # Therotical interval
+    low_array, high_array = theoretical_inteval(x_array, RESISTOR, CAPACITANCE, DEVIATION_RES, DEVIATION_CAP, LOW_STATUS)
+    plt.fill_between(x_array, low_array, high_array, color='orange', alpha=0.35, label='Theoretical interval')
+
+    # Experimental values
+    plt.plot(x_array, y_array, 'b')
 
     plt.xscale('log') # makes scale log
 
@@ -76,15 +110,18 @@ def data_plot(file_name, x, y, z):
         # plots the point
     plt.plot(x0, y0, 'ro', label=f'({x0:.2f},{y0:.2f})')
 
-
-    plt.xlabel(names_list[x])
-    plt.ylabel(names_list[y])
-    plt.title('Low pass')
-
     plt.yticks([0, y0, -10, -20, -30]) # Custom y-ticks
 
-    plt.tight_layout()
+    # Names
+    plt.xlabel(names_list[x])
+    plt.ylabel(names_list[y])
+    if LOW_STATUS: 
+        plt.title('Low pass')
+    else:
+        plt.title('High pass')
 
+    plt.tight_layout()
+    
     plt.legend()
     plt.grid()
 
@@ -135,4 +172,7 @@ def data_plot(file_name, x, y, z):
 
     plt.show()
 
-data_plot('data/low_pass_phase.csv', 0, 2, 3)
+if LOW_STATUS:
+    data_plot('data/low_pass_phase.csv', 0, 2, 3)
+else:
+    data_plot('data/high_pass_phase.csv', 0, 2, 3)
