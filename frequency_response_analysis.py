@@ -7,7 +7,7 @@ CAPACITANCE = 2.2 * 10**(-9)  # Farad
 DEVIATION_CAP = 0.05 #
 
 # True for lowpass - False for highpass
-LOW_STATUS = False
+LOW_STATUS = True
 
 def return_lists(file_name, x, y, z):
     """
